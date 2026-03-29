@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TrippyWeedMan — The Noetic Treasury</title>
+
+<style>
+body{
+  margin:0;
+  background:#020617;
+  color:#e2e8f0;
+  font-family:Arial;
+  transition:0.3s;
+}
+
+/* NAV */
+nav{
+  position:fixed;
+  width:100%;
+  top:0;
+  display:flex;
+  justify-content:space-between;
+  padding:15px;
+  background:#020617cc;
+  backdrop-filter:blur(10px);
+  z-index:999;
+}
+
+/* HERO */
+.hero{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+.hero h1{
+  font-size:42px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:20px;
+  padding:40px;
+}
+
+/* CARD */
+.card{
+  border:1px solid #0ea5e9;
+  border-radius:20px;
+  overflow:hidden;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+}
+
+.card img{
+  width:100%;
+  height:240px;
+  object-fit:cover;
+}
+
+.card-body{
+  padding:10px;
+  font-size:12px;
+}
+
+.state{
+  font-size:12px;
+  margin-top:10px;
+  color:#22d3ee;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div>TrippyWeedMan</div>
+</nav>
+
+<section class="hero">
+<h1>The Noetic Treasury</h1>
+<div class="state" id="state">Initializing...</div>
+</section>
+
+<section>
+<h2 style="text-align:center;">NFT Showroom</h2>
+<div class="grid" id="grid"></div>
+</section>
+
+<script>
+
+/* =========================
+   OPEN SEA AUTO FETCH
+========================= */
+
+const COLLECTION = "trippyweedman";
+
+async function fetchNFTs(){
+  try{
+    const url = `https://api.opensea.io/api/v2/collection/${COLLECTION}/nfts`;
+    
+    const res = await fetch(url);
+    const data = await res.json();
+
+    renderNFTs(data.nfts);
+
+  }catch(e){
+    console.log("Fallback loading...");
+    fallbackNFTs();
+  }
+}
+
+function renderNFTs(nfts){
+  const grid = document.getElementById("grid");
+
+  nfts.forEach(nft=>{
+    const img = nft.image_url || nft.display_image_url;
+    const name = nft.name || "Unnamed NFT";
+    const link = nft.opensea_url;
+
+    const div = document.createElement("div");
+    div.className="card";
+
+    div.innerHTML = `
+      <img src="${img}">
+      <div class="card-body">
+        <strong>${name}</strong><br>
+        <a href="${link}" target="_blank">View</a>
+      </div>
+    `;
+
+    grid.appendChild(div);
+  });
+}
+
+/* FALLBACK */
+function fallbackNFTs(){
+  const grid = document.getElementById("grid");
+
+  for(let i=0;i<8;i++){
+    const div=document.createElement("div");
+    div.className="card";
+
+    div.innerHTML=`
+      <iframe src="https://opensea.io/collection/trippyweedman"></iframe>
+      <div class="card-body">Collection View</div>
+    `;
+
+    grid.appendChild(div);
+  }
+}
+
+fetchNFTs();
+
+/* =========================
+   NOETIC AI ENGINE
+========================= */
+
+let activity = {
+  moves:0,
+  clicks:0,
+  hovers:0,
+  start:Date.now()
+};
+
+/* TRACKING */
+document.addEventListener("mousemove", ()=> activity.moves++);
+document.addEventListener("click", ()=> activity.clicks++);
+
+document.addEventListener("mouseover", e=>{
+  if(e.target.classList.contains("card")){
+    activity.hovers++;
+  }
+});
+
+/* AI LOOP */
+setInterval(()=>{
+  const time = (Date.now()-activity.start)/1000;
+
+  let state="Dormant";
+
+  if(activity.moves > 200) state="Active";
+  if(activity.hovers > 10) state="Engaged";
+  if(activity.clicks > 5) state="Focused";
+
+  document.getElementById("state").innerText = "Cognitive State: " + state;
+
+  /* UI ADAPTATION */
+  if(state==="Active"){
+    document.body.style.background="#020617";
+  }
+  if(state==="Engaged"){
+    document.body.style.background="#020617 radial-gradient(circle,#0ea5e955,transparent)";
+  }
+  if(state==="Focused"){
+    document.body.style.background="#000814";
+    document.body.style.boxShadow="inset 0 0 200px #22d3ee55";
+  }
+
+},2000);
+
+</script>
+
+</body>
+</html>
